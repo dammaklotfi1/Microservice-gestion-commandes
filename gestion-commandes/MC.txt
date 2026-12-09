@@ -1,0 +1,5 @@
+http://localhost:8761/
+http://localhost:8083/swagger-ui/index.html#/
+http://localhost:8083/produits
+http://localhost:8083/commandes
+http://localhost:8083/commandes/1/details

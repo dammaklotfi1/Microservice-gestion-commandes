@@ -44,6 +44,20 @@ code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--soft);paddin
 .oops{margin-top:22px;padding:14px 16px;background:var(--soft);border-radius:8px;font-size:15px}
 .oops b{display:block;margin-bottom:4px}
 @media(max-width:600px){.who li{grid-template-columns:minmax(0,1fr)}}
+@media print{
+:root{color-scheme:light}
+@page{size:A4 landscape;margin:10mm 12mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.band{padding:6px 0}
+h1{font-size:34px;max-width:none}
+.lead{margin-top:4px}
+#fig{break-inside:avoid;margin-top:10px}
+#fig text{stroke:none}
+.band+.band{break-before:page}
+.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.who li{padding:9px 0;break-inside:avoid}
+.steps li,.oops{break-inside:avoid}
+}
 </style>
 
 <section class="band">
@@ -206,9 +220,8 @@ function draw() {
   const W = Math.round(fig.clientWidth);
   if (!W || W === lastW) return;
   lastW = W;
-  const [H, s] = W >= 760 ? wide(W) : tall(W);
-  fig.style.height = H + 'px';
-  fig.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Instrument Sans, system-ui, sans-serif">${defs}${s}</svg>`;
+  const [H, s] = W >= 680 ? wide(W) : tall(W);
+  fig.innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" font-family="Instrument Sans, system-ui, sans-serif">${defs}${s}</svg>`;
 }
 
 const figObserver = new ResizeObserver(draw);

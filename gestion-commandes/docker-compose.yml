@@ -1,0 +1,26 @@
+# Bases de données utilisées par les microservices métiers.
+#   docker compose up -d          -> MongoDB (produit-service) + MySQL (commande-service)
+#   docker compose up -d mongodb  -> seulement MongoDB (si vous utilisez MySQL de XAMPP)
+services:
+  mongodb:
+    image: mongo:7
+    container_name: gc-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  mysql:
+    image: mysql:8.4
+    container_name: gc-mysql
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"   # même config que XAMPP : root sans mot de passe
+      MYSQL_DATABASE: commandeDB
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mongo-data:
+  mysql-data:

@@ -1,0 +1,560 @@
+<title>Project Study Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study guide for students before an oral exam, plain words
+   IDEA a small shop (front door, shelves, till, phone, phonebook, rulebook) mapped onto the real architecture
+   PICTURE the architecture diagram, arrows numbered 1-5 following one order, same as architecture.html
+   COLOUR white ground, black ink, vermilion for the order's path, blue for OpenFeign, soft grey panels
+   TYPE Sofia Sans Condensed 800 + Instrument Sans
+   LAYOUT title + legend on top, diagram full width, then sections: text left / code right on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141210,#f3eee9);--muted:light-dark(#5f5954,#b3aaa3);--line:light-dark(#d8d2cc,#3a322e);--soft:light-dark(#f5f2ef,#1e1714);--red:light-dark(#e8401a,#ff6a43);--blue:light-dark(#1f55e6,#6f97ff);--onred:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px}
+h1{font:800 clamp(34px,5vw,52px)/1.05 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0;max-width:17ch}
+h2{font:800 clamp(26px,3.2vw,34px)/1.1 "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em;margin:0 0 16px}
+h3{font:800 22px/1.15 "Sofia Sans Condensed",sans-serif;margin:0 0 6px}
+h3 span{font:400 16px/1.4 "Instrument Sans",sans-serif;color:var(--muted)}
+p{margin:0 0 12px;max-width:68ch}
+.lead{margin:10px 0 0;color:var(--muted);font-size:17px;max-width:56ch}
+.legend{display:grid;gap:8px;font-size:15px}
+.legend span{display:flex;align-items:center;gap:10px}
+.legend i{display:inline-block;width:34px;height:0;border-top:3px solid var(--red)}
+.legend i.f{border-top:3px dashed var(--blue)}
+.legend i.b{border:0;height:14px;width:34px;background:var(--soft);outline:1px solid var(--line);border-radius:4px}
+#fig{position:relative;margin-top:20px;width:100%}
+#fig svg{display:block}
+#fig text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#fig .nostroke{stroke:none}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:1px}
+nav a:hover{color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:14px;padding:8px 12px 8px 0;border-bottom:2px solid var(--ink)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td b{font:800 18px/1.2 "Sofia Sans Condensed",sans-serif}
+.nw{white-space:nowrap}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto}
+pre code{background:none;padding:0;font-size:13.5px;line-height:1.55}
+.split{display:grid;gap:20px 40px}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.part{padding-block:22px;border-top:1px solid var(--line)}
+.part:first-of-type{border-top:0;padding-top:0}
+.k{font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.n{width:30px;height:30px;border-radius:50%;background:var(--red);color:var(--onred);display:grid;place-items:center;font-weight:600;font-size:15px}
+.n.f{background:var(--blue)}
+.n.g{background:var(--ink);color:var(--bg)}
+.box{padding:16px 18px;background:var(--soft);border-radius:8px}
+.box p:last-child{margin:0}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 14px}
+.chain span{padding:6px 12px;border:2px solid var(--ink);border-radius:8px;font-weight:600}
+.chain i{font-style:normal;color:var(--red);font-weight:600}
+.qa{display:grid;gap:0;border-top:1px solid var(--line)}
+.qa div{display:grid;gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+@media(min-width:760px){.qa div{grid-template-columns:minmax(0,18em) minmax(0,1fr)}}
+.qa b{font-weight:600}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted)}}
+</style>
+
+<section class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>How our microservices shop works</h1>
+        <p class="lead">A study guide for the team: what the project is, how the pieces talk to each other, what we used and how we built it. Every member must be able to explain all of it.</p>
+      </div>
+      <div class="legend" aria-label="Legend">
+        <span><i></i>The path of one order (steps 1 to 5)</span>
+        <span><i class="f"></i>OpenFeign: one service calls the other</span>
+        <span><i class="b"></i>Behind the scenes: used by everyone</span>
+      </div>
+    </div>
+    <div id="fig" role="img" aria-label="The client goes through the API Gateway, which sends the request to produit-service (MongoDB) or commande-service (MySQL). The two services talk with OpenFeign. Eureka and Config Server work behind the scenes."></div>
+    <nav aria-label="Sections" style="margin-top:22px">
+      <a href="#what">What it is</a><a href="#order">One order</a><a href="#parts">How each part works</a><a href="#tools">What we used</a><a href="#build">How we built it</a><a href="#questions">Exam questions</a><a href="#french">French words</a><a href="#run">How to run it</a>
+    </nav>
+  </div>
+</section>
+
+<section class="band" id="what">
+  <div class="wrap">
+    <h2>1. What the project is</h2>
+    <p>It is the <span class="k">backend of an online shop</span> that sells computer equipment. There is no website or screen: other programs (or we, through Swagger) send it HTTP requests and it answers in JSON. It manages <span class="k">products</span> (name, price, stock) and <span class="k">customer orders</span>.</p>
+    <p>The real goal is the <span class="k">microservices architecture</span>: instead of one big program, the app is split into 5 small programs. Each one does one job, runs on its own port, and talks to the others over HTTP.</p>
+    <div class="scroll" style="margin-top:18px">
+      <table class="stack">
+        <thead><tr><th>Program</th><th>Port</th><th>Like in a shop</th><th>What it really does</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Program"><b>produit-service</b></td><td data-l="Port" class="nw">8081</td><td data-l="Like in a shop">The shelves</td><td data-l="What it does">Manages products and stock. Stores them in <span class="k">MongoDB</span>.</td></tr>
+          <tr><td data-l="Program"><b>commande-service</b></td><td data-l="Port" class="nw">8082</td><td data-l="Like in a shop">The till</td><td data-l="What it does">Manages customer orders. Stores them in <span class="k">MySQL</span>.</td></tr>
+          <tr><td data-l="Program"><b>proxy-service</b> (API Gateway)</td><td data-l="Port" class="nw">8083</td><td data-l="Like in a shop">The front door</td><td data-l="What it does">The only address clients call. Sends each request to the right service.</td></tr>
+          <tr><td data-l="Program"><b>discovery-service</b> (Eureka)</td><td data-l="Port" class="nw">8761</td><td data-l="Like in a shop">The phonebook</td><td data-l="What it does">Services register their name and address here, and look each other up here.</td></tr>
+          <tr><td data-l="Program"><b>config-service</b> (Config Server)</td><td data-l="Port" class="nw">8888</td><td data-l="Like in a shop">The rulebook</td><td data-l="What it does">Keeps the settings of every service (ports, databases…) in one place.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px">The first two are <span class="k">business services</span> (they do the shop's real work). The last three are <span class="k">infrastructure services</span> (they help the business services run and find each other).</p>
+  </div>
+</section>
+
+<section class="band" id="order">
+  <div class="wrap split">
+    <div>
+      <h2>2. One order, step by step</h2>
+      <p>The client sends <code>POST http://localhost:8083/commandes</code> with <code>{"produitId":"P006","nomClient":"Ahmed","quantite":3}</code>.</p>
+      <ol class="steps">
+        <li><span class="n">1</span><div>The <span class="k">Gateway</span> receives it. The path starts with <code>/commandes</code>, so it belongs to commande-service.</div></li>
+        <li><span class="n">2</span><div>The Gateway asks <span class="k">Eureka</span> "where is commande-service?" and forwards the request to <code>localhost:8082</code>.</div></li>
+        <li><span class="n f">3</span><div>commande-service calls produit-service with <span class="k">OpenFeign</span>: "does P006 exist? are there at least 3 left?"</div></li>
+        <li><span class="n">4</span><div>produit-service removes 3 from the stock in <span class="k">MongoDB</span>.</div></li>
+        <li><span class="n">5</span><div>commande-service saves the order in <span class="k">MySQL</span> (with the price at that moment) and answers the client.</div></li>
+      </ol>
+    </div>
+    <div>
+      <h2>When something goes wrong</h2>
+      <p>The client always gets a clear JSON message with the right HTTP code:</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Problem</th><th>Code</th><th>Exception</th></tr></thead>
+          <tbody>
+            <tr><td>The product doesn't exist</td><td class="nw">404</td><td><code>ProduitIntrouvableException</code></td></tr>
+            <tr><td>Not enough stock</td><td class="nw">409</td><td><code>StockInsuffisantException</code></td></tr>
+            <tr><td>Cancelling an order already delivered</td><td class="nw">409</td><td><code>CommandeStatutInvalideException</code></td></tr>
+            <tr><td>The order id doesn't exist</td><td class="nw">404</td><td><code>CommandeNotFoundException</code></td></tr>
+            <tr><td>produit-service is turned off</td><td class="nw">503</td><td><code>ServiceIndisponibleException</code></td></tr>
+            <tr><td>Bad data (e.g. negative quantity)</td><td class="nw">400</td><td>validation <code>@Valid</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre style="margin-top:14px"><code>{ "status": 409, "erreur": "Conflict",
+  "message": "Stock insuffisant pour le produit 'Disque SSD Kingston 1 To' : disponible = 0, demandé = 1",
+  "chemin": "/commandes" }</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="parts">
+  <div class="wrap">
+    <h2>3. How each part works</h2>
+
+    <div class="part split">
+      <div>
+        <h3>Config Server <span>the rulebook</span></h3>
+        <p><span class="k">Problem:</span> each service has its own settings file. Changing a database address means editing several projects.</p>
+        <p><span class="k">Solution:</span> all settings live in one folder, <code>config-service/src/main/resources/MyConfig</code>, which is a <span class="k">Git repository</span>. <code>application.properties</code> holds the shared settings; <code>produit-service.properties</code> and the others hold each service's own settings.</p>
+        <p>At startup a service says "I am produit-service", and the Config Server sends back its file plus the shared one. Each service keeps only 2 lines locally.</p>
+        <p><span class="k">Remember:</span> after editing MyConfig, you must <code>git commit</code>, because the Config Server reads from Git.</p>
+      </div>
+      <pre><code># config-service: application.properties
+server.port=8888
+spring.cloud.config.server.git.uri=file:./src/main/resources/MyConfig
+spring.cloud.config.server.git.default-label=master
+
+# the main class
+@SpringBootApplication
+@EnableConfigServer
+public class ConfigServiceApplication { ... }
+
+# every other service keeps only this locally
+spring.application.name=produit-service
+spring.config.import=configserver:http://localhost:8888</code></pre>
+    </div>
+
+    <div class="part split">
+      <div>
+        <h3>Eureka <span>the phonebook</span></h3>
+        <p><span class="k">Problem:</span> if commande-service writes <code>localhost:8081</code> in its code, everything breaks when produit-service moves or runs as 3 copies.</p>
+        <p><span class="k">Solution:</span> when a service starts, it <span class="k">registers</span> with Eureka ("I am produit-service, at localhost:8081"). When a service needs another one, it <span class="k">asks Eureka</span> for the address by name.</p>
+        <p>Dashboard: <code>http://localhost:8761</code> shows every registered service.</p>
+      </div>
+      <pre><code># Eureka server (discovery-service)
+@SpringBootApplication
+@EnableEurekaServer
+public class DiscoveryServiceApplication { ... }
+
+# MyConfig/discovery-service.properties
+server.port=8761
+eureka.client.register-with-eureka=false
+eureka.client.fetch-registry=false
+
+# every client service (MyConfig/application.properties)
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
+# + @EnableDiscoveryClient on the main class</code></pre>
+    </div>
+
+    <div class="part split">
+      <div>
+        <h3>API Gateway <span>the front door</span></h3>
+        <p><span class="k">Problem:</span> a client should not need to know that products are on 8081 and orders on 8082.</p>
+        <p><span class="k">Solution:</span> clients only call <code>localhost:8083</code>. The Gateway reads the path and forwards the request.</p>
+        <p><code>lb://</code> means <span class="k">load balancer</span>: ask Eureka for the address, and if there are several copies of the service, share the work between them.</p>
+        <p>We also enabled the <span class="k">discovery locator</span> from the TP: <code>localhost:8083/produit-service/produits</code> works too, using the service's Eureka name as a prefix.</p>
+      </div>
+      <pre><code># MyConfig/proxy-service.properties
+server.port=8083
+
+# /produits/**  ->  produit-service
+spring.cloud.gateway.server.webflux.routes[0].id=produit-service
+spring.cloud.gateway.server.webflux.routes[0].uri=lb://produit-service
+spring.cloud.gateway.server.webflux.routes[0].predicates[0]=Path=/produits/**
+
+# /commandes/**  ->  commande-service
+spring.cloud.gateway.server.webflux.routes[1].id=commande-service
+spring.cloud.gateway.server.webflux.routes[1].uri=lb://commande-service
+spring.cloud.gateway.server.webflux.routes[1].predicates[0]=Path=/commandes/**
+
+# automatic routes from Eureka (like in the TP)
+spring.cloud.gateway.server.webflux.discovery.locator.enabled=true</code></pre>
+    </div>
+
+    <div class="part split">
+      <div>
+        <h3>OpenFeign <span>the phone between the two services</span></h3>
+        <p>Instead of writing HTTP code by hand, we <span class="k">write an interface</span>, and Spring generates the code that makes the call.</p>
+        <p><code>name = "produit-service"</code> is the name in Eureka, so there is no fixed URL. <code>@EnableFeignClients</code> goes on the main class. <code>ProduitDto</code> is a simple class that receives the JSON; it is not a database entity.</p>
+        <p>It works in <span class="k">both directions</span>:</p>
+        <ul style="margin:0 0 12px;padding-left:20px">
+          <li>commande → produit: check a product, lower the stock, put stock back when an order is cancelled, show order details</li>
+          <li>produit → commande: sales statistics of a product, and refuse to delete a product that was ordered</li>
+        </ul>
+        <p>When produit-service answers 404 or 409, Feign calls our <code>ProduitFeignErrorDecoder</code>, which turns it into our own exception in commande-service.</p>
+      </div>
+      <pre><code>@FeignClient(name = "produit-service",
+             configuration = ProduitClientConfig.class)
+public interface ProduitClient {
+
+    @GetMapping("/produits/{id}")
+    ProduitDto getProduit(@PathVariable("id") String id);
+
+    @PutMapping("/produits/{id}/stock/diminuer")
+    ProduitDto diminuerStock(@PathVariable("id") String id,
+                             @RequestParam("quantite") int quantite);
+}
+
+// in CommandeService.passerCommande(...)
+ProduitDto produit = produitClient.getProduit(request.getProduitId());
+if (produit.getQuantiteStock() &lt; request.getQuantite()) {
+    throw new StockInsuffisantException(...);
+}
+produitClient.diminuerStock(produit.getId(), request.getQuantite());
+commandeRepository.save(commande);</code></pre>
+    </div>
+
+    <div class="part split">
+      <div>
+        <h3>Two different databases <span>one per service</span></h3>
+        <p><span class="k">produit-service → MongoDB</span>, a NoSQL database that stores documents (like JSON). We use <span class="k">Spring Data MongoDB</span> with <code>MongoRepository</code>.</p>
+        <p><span class="k">commande-service → MySQL</span>, a relational database with tables. We use <span class="k">Spring Data JPA</span> with <code>JpaRepository</code>, and Hibernate creates the <code>commande</code> table for us.</p>
+        <p>An order only stores the product's <span class="k">id</span> (<code>produitId</code>). There can't be a foreign key between two different databases, so we fetch the product details with Feign when we need them. Each service owns its data: this rule is called <span class="k">database per service</span>.</p>
+        <p>Why not JPA for MongoDB? JPA only works with SQL databases. Spring Data MongoDB is the same idea for MongoDB.</p>
+      </div>
+      <pre><code>// produit-service (MongoDB)
+@Document(collection = "produits")
+public class Produit { @Id private String id; ... }
+
+public interface ProduitRepository
+        extends MongoRepository&lt;Produit, String&gt; {
+    List&lt;Produit&gt; findByCategorieIgnoreCase(String categorie);
+}
+
+// commande-service (MySQL)
+@Entity
+public class Commande {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String produitId;   // just the id, no foreign key
+    ...
+}
+
+public interface CommandeRepository
+        extends JpaRepository&lt;Commande, Long&gt; { ... }</code></pre>
+    </div>
+
+    <div class="part split">
+      <div>
+        <h3>Custom exceptions <span>clean errors</span></h3>
+        <p>Each service has its own exception classes (3 in produit-service, 5 in commande-service).</p>
+        <p>One class annotated <code>@RestControllerAdvice</code> (that's <code>@ControllerAdvice</code> + <code>@ResponseBody</code>) catches them all. Each method annotated <code>@ExceptionHandler</code> turns one exception into JSON with the right HTTP code.</p>
+        <p>The controllers stay clean: they just throw, and the handler answers.</p>
+      </div>
+      <pre><code>public class ProduitNotFoundException extends RuntimeException {
+    public ProduitNotFoundException(String id) {
+        super("Produit introuvable avec l'id : " + id);
+    }
+}
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ProduitNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponse&gt; handleNotFound(
+            ProduitNotFoundException ex, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage(), req);
+    }
+}</code></pre>
+    </div>
+
+    <div class="part split">
+      <div>
+        <h3>Swagger and demo data</h3>
+        <p><span class="k">Swagger (SpringDoc OpenAPI)</span> builds a web page listing every endpoint automatically, where you can test them with "Try it out". On the gateway, one page shows both services: <code>http://localhost:8083/swagger-ui.html</code>.</p>
+        <p><span class="k">Demo data:</span> a <code>DataInitializer</code> class runs at startup. If the database is empty, it inserts 10 products (P001 to P010) and 12 orders from 6 customers. P010 has no stock, which is handy for showing the "not enough stock" error.</p>
+      </div>
+      <pre><code>@Component
+public class DataInitializer implements CommandLineRunner {
+    @Override
+    public void run(String... args) {
+        if (produitRepository.count() &gt; 0) return;  // already filled
+        produitRepository.saveAll(List.of(
+            new Produit("P001", "Ordinateur portable Dell Inspiron 15", ...),
+            ...
+        ));
+    }
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tools">
+  <div class="wrap">
+    <h2>4. What we used</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Tool</th><th>Why we need it</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Tool"><b>Java 21 + Spring Boot 3.5</b></td><td data-l="Why">The language and framework of all 5 services.</td></tr>
+          <tr><td data-l="Tool"><b>Spring Cloud 2025.0</b></td><td data-l="Why">Gives us Config Server, Eureka, Gateway and OpenFeign.</td></tr>
+          <tr><td data-l="Tool"><b>Spring Web</b></td><td data-l="Why">To write REST APIs: <code>@RestController</code>, <code>@GetMapping</code>, <code>@PostMapping</code>…</td></tr>
+          <tr><td data-l="Tool"><b>Spring Data JPA + MySQL</b></td><td data-l="Why">The orders database.</td></tr>
+          <tr><td data-l="Tool"><b>Spring Data MongoDB + MongoDB</b></td><td data-l="Why">The products database.</td></tr>
+          <tr><td data-l="Tool"><b>Spring Validation</b></td><td data-l="Why">Checks incoming data (<code>@NotBlank</code>, <code>@Positive</code>) and answers 400 if it's wrong.</td></tr>
+          <tr><td data-l="Tool"><b>SpringDoc OpenAPI</b></td><td data-l="Why">The Swagger documentation pages.</td></tr>
+          <tr><td data-l="Tool"><b>Spring Boot DevTools</b></td><td data-l="Why">Restarts the service automatically while we code.</td></tr>
+          <tr><td data-l="Tool"><b>Maven (mvnw)</b></td><td data-l="Why">Builds the project and downloads the libraries listed in <code>pom.xml</code>.</td></tr>
+          <tr><td data-l="Tool"><b>Docker</b></td><td data-l="Why">Runs MongoDB and MySQL without installing them (<code>docker-compose.yml</code>).</td></tr>
+          <tr><td data-l="Tool"><b>IntelliJ IDEA</b></td><td data-l="Why">To open, run and debug the code.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="build">
+  <div class="wrap split">
+    <div>
+      <h2>5. How we built it</h2>
+      <ol class="steps">
+        <li><span class="n g">1</span><div><span class="k">Config Server</span>: created the project, added <code>@EnableConfigServer</code>, made the MyConfig folder a Git repository.</div></li>
+        <li><span class="n g">2</span><div><span class="k">Eureka</span>: added <code>@EnableEurekaServer</code> and put its settings (port 8761, don't register itself) in MyConfig.</div></li>
+        <li><span class="n g">3</span><div><span class="k">produit-service</span>: model, repository, service, controller, exceptions, demo data, connected to MongoDB.</div></li>
+        <li><span class="n g">4</span><div><span class="k">commande-service</span>: the same structure, connected to MySQL.</div></li>
+        <li><span class="n g">5</span><div><span class="k">OpenFeign</span>: added the Feign clients in both services, plus the error decoder.</div></li>
+        <li><span class="n g">6</span><div><span class="k">Gateway</span>: added the routes to the two services and the combined Swagger page.</div></li>
+        <li><span class="n g">7</span><div><span class="k">Tests</span>: ran every scenario through the gateway (the requests are in <code>demo.http</code>).</div></li>
+      </ol>
+    </div>
+    <div>
+      <h2>Inside a business service</h2>
+      <p>A request always travels down the same layers:</p>
+      <div class="chain"><span>controller</span><i>→</i><span>service</span><i>→</i><span>repository</span><i>→</i><span>database</span></div>
+      <pre><code>controller/   receives HTTP requests (@RestController)
+service/      business rules: checks, calculations, Feign calls
+repository/   talks to the database (Spring Data)
+model/        what is stored (@Entity for MySQL, @Document for MongoDB)
+dto/          simple objects to send or receive data (ProduitDto…)
+client/       the Feign interfaces
+exception/    custom exceptions + GlobalExceptionHandler
+config/       Swagger info + demo data (DataInitializer)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="questions">
+  <div class="wrap">
+    <h2>6. Questions the teacher will probably ask</h2>
+    <div class="qa">
+      <div><b>Why microservices instead of one big app?</b><span>Each part can be developed, deployed and scaled on its own. If one crashes, the others keep working.</span></div>
+      <div><b>What does Eureka do?</b><span>It's a registry. Services register their name and address there, and find each other by name, so no address is written in the code.</span></div>
+      <div><b>Why a Gateway?</b><span>One single entry point for clients. Routing, load balancing (and security, in a real app) are handled in one place.</span></div>
+      <div><b>Why a Config Server?</b><span>All settings in one place, versioned with Git, and changeable without rebuilding the services.</span></div>
+      <div><b>What does <code>lb://</code> mean?</b><span>Load balancing: the Gateway asks Eureka for the service's instances and spreads requests between them.</span></div>
+      <div><b>Feign vs RestTemplate?</b><span>Feign is declarative: you only write an interface. Less code, and it finds services through Eureka by itself.</span></div>
+      <div><b>Why two different databases?</b><span>Each service owns its data (database per service). MongoDB suits a flexible product catalog; MySQL suits structured orders.</span></div>
+      <div><b>Why must Config Server start first?</b><span>The other services read their port and database settings from it when they start. Without it they refuse to start.</span></div>
+      <div><b>What if saving the order fails after the stock was lowered?</b><span>There is no shared transaction across two services. The answer is the <span class="k">Saga pattern</span>: undo the first step (compensation) by putting the stock back.</span></div>
+      <div><b>How do errors cross from one service to another?</b><span>produit-service answers 404/409 with JSON. Feign's <code>ErrorDecoder</code> in commande-service reads it and throws our own exception, which the <code>@RestControllerAdvice</code> turns into a clean answer.</span></div>
+      <div><b>Why is a 503 normal right after starting?</b><span>Eureka and the gateway's cache refresh every ~30 seconds, so a new service isn't visible immediately.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="french">
+  <div class="wrap split">
+    <div>
+      <h2>7. French words for the exam</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>English</th><th>Français</th></tr></thead>
+          <tbody>
+            <tr><td>Registration / discovery</td><td>Enregistrement / découverte</td></tr>
+            <tr><td>Single entry point</td><td>Point d'entrée unique</td></tr>
+            <tr><td>Centralized configuration</td><td>Configuration centralisée</td></tr>
+            <tr><td>Exception handling</td><td>Gestion des exceptions</td></tr>
+            <tr><td>Business service</td><td>Microservice métier</td></tr>
+            <tr><td>Load balancing</td><td>Répartition de charge</td></tr>
+            <tr><td>Routing</td><td>Routage</td></tr>
+            <tr><td>Communication between services</td><td>Communication inter-services</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="run">
+      <h2>8. How to run it</h2>
+      <ol class="steps">
+        <li><span class="n g">1</span><div>Start <span class="k">Docker Desktop</span>, then <code>docker compose up -d</code> in the <code>gestion-commandes</code> folder.</div></li>
+        <li><span class="n g">2</span><div>In IntelliJ, start the run configurations in order, waiting for "Started" each time: <code>1 - config-service</code>, <code>2 - discovery-service</code>, <code>3 - produit-service</code>, <code>4 - commande-service</code>, <code>5 - proxy-service</code>.</div></li>
+        <li><span class="n g">3</span><div>Wait about 30 seconds, then open <code>http://localhost:8761</code> (Eureka) and <code>http://localhost:8083/swagger-ui.html</code> (Swagger).</div></li>
+        <li><span class="n g">4</span><div>For the demo, run the requests in <code>demo.http</code> from top to bottom.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const fig = document.getElementById('fig');
+let lastW = 0;
+const COND = 'Sofia Sans Condensed, Arial Narrow, sans-serif';
+
+function box(cx, cy, w, h, kind, name, role, port) {
+  const x = cx - w / 2, y = cy - h / 2;
+  const fill = kind === 'door' ? 'var(--red)' : kind === 'infra' ? 'var(--soft)' : 'var(--bg)';
+  const stroke = kind === 'door' ? 'var(--red)' : kind === 'infra' ? 'var(--line)' : 'var(--ink)';
+  const dash = kind === 'client' ? ' stroke-dasharray="6 5"' : '';
+  const t1 = kind === 'door' ? 'var(--onred)' : 'var(--ink)';
+  const t2 = kind === 'door' ? 'var(--onred)' : 'var(--muted)';
+  const cls = kind === 'door' ? ' class="nostroke"' : '';
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${kind === 'infra' ? 1.5 : 2.5}"${dash}/>
+    <text${cls} x="${cx}" y="${cy - (port ? 12 : 4)}" text-anchor="middle" font-family="${COND}" font-weight="800" font-size="18" fill="${t1}">${name}</text>
+    <text${cls} x="${cx}" y="${cy + (port ? 8 : 16)}" text-anchor="middle" font-size="14" fill="${t1}">${role}</text>
+    ${port ? `<text${cls} x="${cx}" y="${cy + 26}" text-anchor="middle" font-size="13" fill="${t2}">${port}</text>` : ''}`;
+}
+
+function db(cx, cy, w, h, name, sub) {
+  const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2, ry = 9;
+  return `<path d="M${x0} ${y0 + ry} V${y1 - ry} A${w / 2} ${ry} 0 0 0 ${x1} ${y1 - ry} V${y0 + ry}" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>
+    <ellipse cx="${cx}" cy="${y0 + ry}" rx="${w / 2}" ry="${ry}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+    <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-family="${COND}" font-weight="800" font-size="17" fill="var(--ink)">${name}</text>
+    <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="13" fill="var(--muted)">${sub}</text>`;
+}
+
+function line(pts, color, opts = {}) {
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  const m = color === 'var(--blue)' ? 'b' : 'r';
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"${opts.dash ? ' stroke-dasharray="7 6"' : ''}${opts.start ? ` marker-start="url(#s${m})"` : ''} marker-end="url(#e${m})"/>`;
+}
+
+function num(x, y, n, color) {
+  return `<circle cx="${x}" cy="${y}" r="13" fill="${color}" stroke="var(--bg)" stroke-width="3"/>
+    <text class="nostroke" x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">${n}</text>`;
+}
+
+const defs = `<defs>
+  <marker id="er" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+  <marker id="eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker>
+  <marker id="sb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="var(--blue)"/></marker>
+</defs>`;
+
+function wide(W) {
+  const H = 520, bw = Math.max(124, Math.min(W * 0.14, 180)), bh = 80, dw = Math.min(bw, 140);
+  const pad = bw / 2 + 6, X = f => pad + (W - 2 * pad) * f;
+  const cX = X(0), gX = X(0.3), sX = X(0.64), dX = X(1);
+  const yM = 170, yP = 78, yC = 262, trunk = (gX + bw / 2 + sX - bw / 2) / 2;
+  let s = '';
+  s += line([[cX + bw / 2, yM], [gX - bw / 2 - 3, yM]], 'var(--red)');
+  s += line([[trunk, yM], [trunk, yP], [sX - bw / 2 - 3, yP]], 'var(--red)');
+  s += line([[gX + bw / 2, yM], [trunk, yM], [trunk, yC], [sX - bw / 2 - 3, yC]], 'var(--red)');
+  s += line([[sX, yC - bh / 2 - 3], [sX, yP + bh / 2 + 3]], 'var(--blue)', { dash: 1, start: 1 });
+  s += line([[sX + bw / 2, yP], [dX - dw / 2 - 3, yP]], 'var(--red)');
+  s += line([[sX + bw / 2, yC], [dX - dw / 2 - 3, yC]], 'var(--red)');
+  s += box(cX, yM, bw, bh, 'client', 'Client', 'browser, Swagger', '');
+  s += box(gX, yM, bw, bh, 'door', 'API Gateway', 'the front door', 'port 8083');
+  s += box(sX, yP, bw, bh, 'svc', 'produit-service', 'the shelves', 'port 8081');
+  s += box(sX, yC, bw, bh, 'svc', 'commande-service', 'the till', 'port 8082');
+  s += db(dX, yP, dw, bh, 'MongoDB', 'products');
+  s += db(dX, yC, dw, bh, 'MySQL', 'orders');
+  s += `<text x="${sX + 22}" y="${yM - 2}" font-family="${COND}" font-weight="800" font-size="18" fill="var(--blue)">OpenFeign</text>
+        <text x="${sX + 22}" y="${yM + 17}" font-size="13" fill="var(--muted)">"any left?"</text>`;
+  s += num((cX + gX) / 2, yM, 1, 'var(--red)');
+  s += num((trunk + sX - bw / 2) / 2, yC, 2, 'var(--red)');
+  s += num(sX, yM, 3, 'var(--blue)');
+  s += num((sX + dX) / 2, yP, 4, 'var(--red)');
+  s += num((sX + dX) / 2, yC, 5, 'var(--red)');
+  const bt = 352, bb = 508;
+  s += `<rect x="2" y="${bt}" width="${W - 4}" height="${bb - bt}" rx="12" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <text x="${cX - bw / 2 + 12}" y="${bt + 32}" font-family="${COND}" font-weight="800" font-size="20" fill="var(--ink)">Behind the scenes</text>
+        <text x="${cX - bw / 2 + 12}" y="${bt + 54}" font-size="14" fill="var(--muted)">every service</text>
+        <text x="${cX - bw / 2 + 12}" y="${bt + 72}" font-size="14" fill="var(--muted)">uses them</text>`;
+  s += box(gX, 438, bw, bh, 'infra', 'Eureka', 'the phonebook', 'port 8761');
+  s += box(sX, 438, bw, bh, 'infra', 'Config Server', 'the rulebook', 'port 8888');
+  return [H, s];
+}
+
+function tall(W) {
+  const H = 800, bw = Math.min(W * 0.38, 190), bh = 80;
+  const cx = W / 2, cL = Math.max(bw / 2 + 6, W * 0.27), cR = W - cL;
+  const yCl = 48, yG = 178, yS = 332, yD = 492, trunk = (yG + bh / 2 + yS - bh / 2) / 2;
+  let s = '';
+  s += line([[cx, yCl + bh / 2 - 5], [cx, yG - bh / 2 - 3]], 'var(--red)');
+  s += line([[cx, trunk], [cL, trunk], [cL, yS - bh / 2 - 3]], 'var(--red)');
+  s += line([[cx, yG + bh / 2], [cx, trunk], [cR, trunk], [cR, yS - bh / 2 - 3]], 'var(--red)');
+  s += line([[cR - bw / 2 - 3, yS], [cL + bw / 2 + 3, yS]], 'var(--blue)', { dash: 1, start: 1 });
+  s += line([[cL, yS + bh / 2], [cL, yD - bh / 2 - 3]], 'var(--red)');
+  s += line([[cR, yS + bh / 2], [cR, yD - bh / 2 - 3]], 'var(--red)');
+  s += box(cx, yCl, Math.min(bw * 1.2, W - 8), bh - 10, 'client', 'Client', 'browser, Swagger', '');
+  s += box(cx, yG, Math.min(bw * 1.2, W - 8), bh, 'door', 'API Gateway', 'the front door', 'port 8083');
+  s += box(cL, yS, bw, bh, 'svc', 'produit-service', 'the shelves', 'port 8081');
+  s += box(cR, yS, bw, bh, 'svc', 'commande-service', 'the till', 'port 8082');
+  s += db(cL, yD, Math.min(bw, 130), bh, 'MongoDB', 'products');
+  s += db(cR, yD, Math.min(bw, 130), bh, 'MySQL', 'orders');
+  s += `<text x="${cx}" y="${yS + bh / 2 + 34}" text-anchor="middle" font-family="${COND}" font-weight="800" font-size="18" fill="var(--blue)">OpenFeign</text>
+        <text x="${cx}" y="${yS + bh / 2 + 52}" text-anchor="middle" font-size="13" fill="var(--muted)">"any left?"</text>`;
+  s += num(cx, (yCl + bh / 2 + yG - bh / 2) / 2, 1, 'var(--red)');
+  s += num((cx + cR) / 2, trunk, 2, 'var(--red)');
+  s += num(cx, yS, 3, 'var(--blue)');
+  s += num(cL, (yS + yD) / 2, 4, 'var(--red)');
+  s += num(cR, (yS + yD) / 2, 5, 'var(--red)');
+  const bt = 586, bb = 794;
+  s += `<rect x="2" y="${bt}" width="${W - 4}" height="${bb - bt}" rx="12" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <text x="16" y="${bt + 30}" font-family="${COND}" font-weight="800" font-size="20" fill="var(--ink)">Behind the scenes</text>
+        <text x="16" y="${bt + 50}" font-size="14" fill="var(--muted)">every service uses them</text>`;
+  s += box(cL, 720, bw, bh, 'infra', 'Eureka', 'the phonebook', 'port 8761');
+  s += box(cR, 720, bw, bh, 'infra', 'Config Server', 'the rulebook', 'port 8888');
+  return [H, s];
+}
+
+function draw() {
+  const W = Math.round(fig.clientWidth);
+  if (!W || W === lastW) return;
+  lastW = W;
+  const [H, s] = W >= 760 ? wide(W) : tall(W);
+  fig.style.height = H + 'px';
+  fig.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Instrument Sans, system-ui, sans-serif">${defs}${s}</svg>`;
+}
+
+const figObserver = new ResizeObserver(draw);
+figObserver.observe(fig);
+if (document.fonts) document.fonts.ready.then(() => { lastW = 0; draw(); });
+}
+</script>

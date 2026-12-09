@@ -1,0 +1,113 @@
+### =====================================================================
+### Requêtes de démonstration — toutes passent par l'API Gateway (8083)
+### (IntelliJ : bouton ▶ à gauche de chaque requête ; VS Code : extension REST Client)
+### =====================================================================
+@gw = http://localhost:8083
+
+### --- Config Server ---------------------------------------------------
+GET http://localhost:8888/produit-service/default
+
+### Valeurs "global" (commune) et "me" (propre au service) lues depuis le Config Server
+GET {{gw}}/produits/infos
+
+###
+GET {{gw}}/commandes/infos
+
+### --- Gateway --------------------------------------------------------------
+### Routes configurées (explicites + discovery locator)
+GET {{gw}}/actuator/gateway/routes
+
+### Route automatique "discovery locator" : /nom-du-service/...
+GET {{gw}}/produit-service/produits/P005
+
+### --- produit-service (MongoDB) -------------------------------------
+GET {{gw}}/produits
+
+###
+GET {{gw}}/produits/P001
+
+###
+GET {{gw}}/produits/categorie/Accessoires
+
+###
+GET {{gw}}/produits/recherche?nom=portable
+
+###
+GET {{gw}}/produits/prix?min=100&max=1000
+
+### Seuil d'alerte (10) défini dans le Config Server
+GET {{gw}}/produits/stock-faible
+
+###
+POST {{gw}}/produits
+Content-Type: application/json
+
+{ "nom": "Webcam Logitech C920", "description": "Full HD 1080p", "categorie": "Accessoires", "prix": 299, "quantiteStock": 20 }
+
+### --- commande-service (MySQL) --------------------------------------
+GET {{gw}}/commandes
+
+###
+GET {{gw}}/commandes/client/Ahmed Ben Ali
+
+###
+GET {{gw}}/commandes/statut/EN_COURS
+
+### --- OpenFeign -------------------------------------------------------------
+### [Feign 1] Passer une commande : vérifie le produit + stock, puis diminue le stock (150 -> 147)
+POST {{gw}}/commandes
+Content-Type: application/json
+
+{ "produitId": "P006", "nomClient": "Ahmed Ben Ali", "quantite": 3 }
+
+### Le stock a bien diminué dans MongoDB
+GET {{gw}}/produits/P006
+
+### [Feign 2] Détails d'une commande : commande (MySQL) + produit (MongoDB)
+GET {{gw}}/commandes/1/details
+
+### [Feign 3] Annuler la commande créée ci-dessus (remplacez 13 par l'id renvoyé) : le stock est remis (147 -> 150)
+PUT {{gw}}/commandes/13/annuler
+
+### [Feign 4] produit-service -> commande-service : statistiques de vente d'un produit
+GET {{gw}}/produits/P004/commandes
+
+### [Feign 5] Suppression protégée : P001 a des commandes -> 409
+DELETE {{gw}}/produits/P001
+
+### --- Exceptions personnalisées ----------------------------------------
+### ProduitNotFoundException (404)
+GET {{gw}}/produits/P999
+
+### StockInsuffisantException côté produit-service (409)
+PUT {{gw}}/produits/P010/stock/diminuer?quantite=1
+
+### CommandeNotFoundException (404)
+GET {{gw}}/commandes/999
+
+### ProduitIntrouvableException : 404 renvoyé par produit-service et traduit par l'ErrorDecoder Feign
+POST {{gw}}/commandes
+Content-Type: application/json
+
+{ "produitId": "P999", "nomClient": "Sarra Trabelsi", "quantite": 1 }
+
+### StockInsuffisantException côté commande-service (P010 est en rupture de stock)
+POST {{gw}}/commandes
+Content-Type: application/json
+
+{ "produitId": "P010", "nomClient": "Sarra Trabelsi", "quantite": 1 }
+
+### CommandeStatutInvalideException : la commande 1 est déjà LIVREE
+PUT {{gw}}/commandes/1/annuler
+
+### Validation (@Valid) : 400 avec la liste des champs invalides
+POST {{gw}}/commandes
+Content-Type: application/json
+
+{ "produitId": "", "quantite": -2 }
+
+### ServiceIndisponibleException / 503 : arrêter produit-service puis exécuter
+POST http://localhost:8082/commandes
+Content-Type: application/json
+
+{ "produitId": "P006", "nomClient": "Test", "quantite": 1 }

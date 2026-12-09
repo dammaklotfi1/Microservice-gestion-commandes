@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="3 - produit-service" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.ecommerce.produit.ProduitServiceApplication" />
+    <module name="produit-service" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/produit-service" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

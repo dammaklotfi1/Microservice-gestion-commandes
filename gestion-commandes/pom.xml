@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  POM "agrégateur" : il ne sert qu'à compiler les 5 microservices en une seule commande
+  (mvnw clean package). Chaque microservice reste un projet Spring Boot indépendant
+  (il a son propre parent spring-boot-starter-parent et peut être ouvert seul dans l'IDE).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.ecommerce</groupId>
+    <artifactId>gestion-commandes</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>gestion-commandes</name>
+
+    <modules>
+        <module>config-service</module>
+        <module>discovery-service</module>
+        <module>proxy-service</module>
+        <module>produit-service</module>
+        <module>commande-service</module>
+    </modules>
+</project>

@@ -1,0 +1,218 @@
+<title>Architecture Gestion Commandes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, for a class presentation, explained with everyday comparisons
+   IDEA a little shop: front door, shop shelves, till, phone between them, phonebook and rulebook backstage
+   PICTURE the architecture diagram, arrows numbered 1-5 following one order through the system
+   COLOUR white ground, black ink, vermilion for the order's path, blue for OpenFeign
+   TYPE Sofia Sans Condensed 800 + Instrument Sans
+   LAYOUT title + legend across the top, diagram full width, then boxes-explained and order-story in two columns; phone: diagram goes vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141210,#f3eee9);--muted:light-dark(#5f5954,#b3aaa3);--line:light-dark(#d8d2cc,#3a322e);--soft:light-dark(#f5f2ef,#1e1714);--red:light-dark(#e8401a,#ff6a43);--blue:light-dark(#1f55e6,#6f97ff);--onred:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px}
+h1{font:800 clamp(34px,5vw,52px)/1.05 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0;max-width:16ch}
+.lead{margin:10px 0 0;color:var(--muted);font-size:17px;max-width:52ch}
+.legend{display:grid;gap:8px;font-size:15px}
+.legend span{display:flex;align-items:center;gap:10px}
+.legend i{display:inline-block;width:34px;height:0;border-top:3px solid var(--red)}
+.legend i.f{border-top:3px dashed var(--blue)}
+.legend i.b{border:0;height:14px;width:34px;background:var(--soft);outline:1px solid var(--line);border-radius:4px}
+#fig{position:relative;margin-top:20px;width:100%}
+#fig svg{display:block}
+#fig text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#fig .nostroke{stroke:none}
+.cols{display:grid;gap:32px 56px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+h2{font:800 28px/1.1 "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em;margin:0 0 14px}
+.who{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.who li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line)}
+.who b{font:800 19px/1.2 "Sofia Sans Condensed",sans-serif}
+.who small{display:block;color:var(--muted);font-size:13px;white-space:nowrap}
+.who em{font-style:normal;font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.steps .n{width:30px;height:30px;border-radius:50%;background:var(--red);color:var(--onred);display:grid;place-items:center;font-weight:600;font-size:15px}
+.steps .n.f{background:var(--blue)}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.oops{margin-top:22px;padding:14px 16px;background:var(--soft);border-radius:8px;font-size:15px}
+.oops b{display:block;margin-bottom:4px}
+@media(max-width:600px){.who li{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Comment marche notre boutique en ligne</h1>
+        <p class="lead">Une application coupée en 5 petits programmes. Chacun fait une seule chose, et ils se parlent entre eux.</p>
+      </div>
+      <div class="legend" aria-label="Légende">
+        <span><i></i>Le chemin d'une commande (étapes 1 à 5)</span>
+        <span><i class="f"></i>OpenFeign : un service appelle l'autre</span>
+        <span><i class="b"></i>En coulisses : utilisés par tout le monde</span>
+      </div>
+    </div>
+    <div id="fig" role="img" aria-label="Le client passe par la Gateway, qui envoie la demande à produit-service (MongoDB) ou commande-service (MySQL). Les deux services se parlent avec OpenFeign. Eureka et Config Server travaillent en coulisses."></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <div class="wrap cols">
+    <div>
+      <h2>Chaque boîte en une phrase</h2>
+      <ul class="who">
+        <li><div><b>API Gateway</b><small>proxy-service · port 8083</small></div><div><em>La porte d'entrée.</em> Tout le monde entre par ici, et la porte envoie chaque demande au bon service.</div></li>
+        <li><div><b>produit-service</b><small>port 8081 · MongoDB</small></div><div><em>Le magasin.</em> Il connaît les produits, leurs prix et combien il en reste en stock.</div></li>
+        <li><div><b>commande-service</b><small>port 8082 · MySQL</small></div><div><em>La caisse.</em> Elle enregistre les commandes des clients.</div></li>
+        <li><div><b>OpenFeign</b><small>entre les 2 services</small></div><div><em>Le téléphone.</em> La caisse appelle le magasin : « ce produit existe ? il en reste ? », et le magasin peut rappeler la caisse.</div></li>
+        <li><div><b>Eureka</b><small>discovery-service · port 8761</small></div><div><em>L'annuaire.</em> Chaque service s'y inscrit en démarrant. Pour trouver un autre service, on cherche son nom dedans.</div></li>
+        <li><div><b>Config Server</b><small>config-service · port 8888</small></div><div><em>Le carnet de règles.</em> Chaque service y lit ses réglages (port, base de données…) au démarrage.</div></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Une commande, pas à pas</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><div>Le client envoie <code>POST /commandes</code> à la Gateway.</div></li>
+        <li><span class="n">2</span><div>La Gateway demande à Eureka où se trouve commande-service, puis lui passe la demande.</div></li>
+        <li><span class="n f">3</span><div>commande-service appelle produit-service avec OpenFeign : « le produit existe ? il y en a assez ? »</div></li>
+        <li><span class="n">4</span><div>produit-service retire la quantité du stock dans MongoDB.</div></li>
+        <li><span class="n">5</span><div>commande-service enregistre la commande dans MySQL et répond au client.</div></li>
+      </ol>
+      <div class="oops"><b>Et si ça rate ?</b>Produit inconnu → erreur <code>404</code>. Plus assez de stock → erreur <code>409</code>. Magasin éteint → erreur <code>503</code>. Le client reçoit toujours un message clair.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const fig = document.getElementById('fig');
+let lastW = 0;
+
+function box(cx, cy, w, h, kind, name, role, port) {
+  const x = cx - w / 2, y = cy - h / 2;
+  const fill = kind === 'door' ? 'var(--red)' : kind === 'infra' ? 'var(--soft)' : 'var(--bg)';
+  const stroke = kind === 'door' ? 'var(--red)' : kind === 'infra' ? 'var(--line)' : 'var(--ink)';
+  const dash = kind === 'client' ? ' stroke-dasharray="6 5"' : '';
+  const t1 = kind === 'door' ? 'var(--onred)' : 'var(--ink)';
+  const t2 = kind === 'door' ? 'var(--onred)' : 'var(--muted)';
+  const cls = kind === 'door' ? ' class="nostroke"' : '';
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${kind === 'infra' ? 1.5 : 2.5}"${dash}/>
+    <text${cls} x="${cx}" y="${cy - (port ? 12 : 4)}" text-anchor="middle" font-family="Sofia Sans Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="18" fill="${t1}">${name}</text>
+    <text${cls} x="${cx}" y="${cy + (port ? 8 : 16)}" text-anchor="middle" font-size="14" fill="${t1}">${role}</text>
+    ${port ? `<text${cls} x="${cx}" y="${cy + 26}" text-anchor="middle" font-size="13" fill="${t2}">${port}</text>` : ''}`;
+}
+
+function db(cx, cy, w, h, name, sub) {
+  const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2, ry = 9;
+  return `<path d="M${x0} ${y0 + ry} V${y1 - ry} A${w / 2} ${ry} 0 0 0 ${x1} ${y1 - ry} V${y0 + ry}" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>
+    <ellipse cx="${cx}" cy="${y0 + ry}" rx="${w / 2}" ry="${ry}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+    <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-family="Sofia Sans Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="17" fill="var(--ink)">${name}</text>
+    <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="13" fill="var(--muted)">${sub}</text>`;
+}
+
+function line(pts, color, opts = {}) {
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  const m = color === 'var(--blue)' ? 'b' : 'r';
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"${opts.dash ? ' stroke-dasharray="7 6"' : ''}${opts.start ? ` marker-start="url(#s${m})"` : ''} marker-end="url(#e${m})"/>`;
+}
+
+function num(x, y, n, color) {
+  return `<circle cx="${x}" cy="${y}" r="13" fill="${color}" stroke="var(--bg)" stroke-width="3"/>
+    <text class="nostroke" x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">${n}</text>`;
+}
+
+const defs = `<defs>
+  <marker id="er" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+  <marker id="eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker>
+  <marker id="sb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="var(--blue)"/></marker>
+</defs>`;
+
+function wide(W) {
+  const H = 520, bw = Math.max(124, Math.min(W * 0.14, 180)), bh = 80, dw = Math.min(bw, 140);
+  const pad = bw / 2 + 6, X = f => pad + (W - 2 * pad) * f;
+  const cX = X(0), gX = X(0.3), sX = X(0.64), dX = X(1);
+  const yM = 170, yP = 78, yC = 262, trunk = (gX + bw / 2 + sX - bw / 2) / 2;
+  let s = '';
+  s += line([[cX + bw / 2, yM], [gX - bw / 2 - 3, yM]], 'var(--red)');
+  s += line([[trunk, yM], [trunk, yP], [sX - bw / 2 - 3, yP]], 'var(--red)');
+  s += line([[gX + bw / 2, yM], [trunk, yM], [trunk, yC], [sX - bw / 2 - 3, yC]], 'var(--red)');
+  s += line([[sX, yC - bh / 2 - 3], [sX, yP + bh / 2 + 3]], 'var(--blue)', { dash: 1, start: 1 });
+  s += line([[sX + bw / 2, yP], [dX - dw / 2 - 3, yP]], 'var(--red)');
+  s += line([[sX + bw / 2, yC], [dX - dw / 2 - 3, yC]], 'var(--red)');
+  s += box(cX, yM, bw, bh, 'client', 'Client', 'navigateur, Swagger', '');
+  s += box(gX, yM, bw, bh, 'door', 'API Gateway', 'la porte d\'entrée', 'port 8083');
+  s += box(sX, yP, bw, bh, 'svc', 'produit-service', 'le magasin', 'port 8081');
+  s += box(sX, yC, bw, bh, 'svc', 'commande-service', 'la caisse', 'port 8082');
+  s += db(dX, yP, dw, bh, 'MongoDB', 'les produits');
+  s += db(dX, yC, dw, bh, 'MySQL', 'les commandes');
+  s += `<text x="${sX + 22}" y="${yM - 2}" font-family="Sofia Sans Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="18" fill="var(--blue)">OpenFeign</text>
+        <text x="${sX + 22}" y="${yM + 17}" font-size="13" fill="var(--muted)">« il en reste ? »</text>`;
+  s += num((cX + gX) / 2, yM, 1, 'var(--red)');
+  s += num((trunk + sX - bw / 2) / 2, yC, 2, 'var(--red)');
+  s += num(sX, yM, 3, 'var(--blue)');
+  s += num((sX + dX) / 2, yP, 4, 'var(--red)');
+  s += num((sX + dX) / 2, yC, 5, 'var(--red)');
+  const bt = 352, bb = 508;
+  s += `<rect x="2" y="${bt}" width="${W - 4}" height="${bb - bt}" rx="12" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <text x="${cX - bw / 2 + 12}" y="${bt + 32}" font-family="Sofia Sans Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="20" fill="var(--ink)">En coulisses</text>
+        <text x="${cX - bw / 2 + 12}" y="${bt + 54}" font-size="14" fill="var(--muted)">tous les services</text>
+        <text x="${cX - bw / 2 + 12}" y="${bt + 72}" font-size="14" fill="var(--muted)">s'en servent</text>`;
+  s += box(gX, 438, bw, bh, 'infra', 'Eureka', 'l\'annuaire', 'port 8761');
+  s += box(sX, 438, bw, bh, 'infra', 'Config Server', 'le carnet de règles', 'port 8888');
+  return [H, s];
+}
+
+function tall(W) {
+  const H = 800, bw = Math.min(W * 0.38, 190), bh = 80;
+  const cx = W / 2, cL = Math.max(bw / 2 + 6, W * 0.27), cR = W - cL;
+  const yCl = 48, yG = 178, yS = 332, yD = 492, trunk = (yG + bh / 2 + yS - bh / 2) / 2;
+  let s = '';
+  s += line([[cx, yCl + bh / 2], [cx, yG - bh / 2 - 3]], 'var(--red)');
+  s += line([[cx, trunk], [cL, trunk], [cL, yS - bh / 2 - 3]], 'var(--red)');
+  s += line([[cx, yG + bh / 2], [cx, trunk], [cR, trunk], [cR, yS - bh / 2 - 3]], 'var(--red)');
+  s += line([[cR - bw / 2 - 3, yS], [cL + bw / 2 + 3, yS]], 'var(--blue)', { dash: 1, start: 1 });
+  s += line([[cL, yS + bh / 2], [cL, yD - bh / 2 - 3]], 'var(--red)');
+  s += line([[cR, yS + bh / 2], [cR, yD - bh / 2 - 3]], 'var(--red)');
+  s += box(cx, yCl, Math.min(bw * 1.2, W - 8), bh - 10, 'client', 'Client', 'navigateur, Swagger', '');
+  s += box(cx, yG, Math.min(bw * 1.2, W - 8), bh, 'door', 'API Gateway', 'la porte d\'entrée', 'port 8083');
+  s += box(cL, yS, bw, bh, 'svc', 'produit-service', 'le magasin', 'port 8081');
+  s += box(cR, yS, bw, bh, 'svc', 'commande-service', 'la caisse', 'port 8082');
+  s += db(cL, yD, Math.min(bw, 130), bh, 'MongoDB', 'les produits');
+  s += db(cR, yD, Math.min(bw, 130), bh, 'MySQL', 'les commandes');
+  s += `<text x="${cx}" y="${yS + bh / 2 + 34}" text-anchor="middle" font-family="Sofia Sans Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="18" fill="var(--blue)">OpenFeign</text>
+        <text x="${cx}" y="${yS + bh / 2 + 52}" text-anchor="middle" font-size="13" fill="var(--muted)">« il en reste ? »</text>`;
+  s += num(cx, (yCl + bh / 2 + yG - bh / 2) / 2 + 2, 1, 'var(--red)');
+  s += num((cx + cR) / 2, trunk, 2, 'var(--red)');
+  s += num(cx, yS, 3, 'var(--blue)');
+  s += num(cL, (yS + yD) / 2, 4, 'var(--red)');
+  s += num(cR, (yS + yD) / 2, 5, 'var(--red)');
+  const bt = 586, bb = 794;
+  s += `<rect x="2" y="${bt}" width="${W - 4}" height="${bb - bt}" rx="12" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <text x="16" y="${bt + 30}" font-family="Sofia Sans Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="20" fill="var(--ink)">En coulisses</text>
+        <text x="16" y="${bt + 50}" font-size="14" fill="var(--muted)">tous les services s'en servent</text>`;
+  s += box(cL, 720, bw, bh, 'infra', 'Eureka', 'l\'annuaire', 'port 8761');
+  s += box(cR, 720, bw, bh, 'infra', 'Config Server', 'les règles', 'port 8888');
+  return [H, s];
+}
+
+function draw() {
+  const W = Math.round(fig.clientWidth);
+  if (!W || W === lastW) return;
+  lastW = W;
+  const [H, s] = W >= 760 ? wide(W) : tall(W);
+  fig.style.height = H + 'px';
+  fig.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Instrument Sans, system-ui, sans-serif">${defs}${s}</svg>`;
+}
+
+const figObserver = new ResizeObserver(draw);
+figObserver.observe(fig);
+if (document.fonts) document.fonts.ready.then(() => { lastW = 0; draw(); });
+}
+</script>

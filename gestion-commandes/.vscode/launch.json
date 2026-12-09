@@ -1,0 +1,48 @@
+{
+    // Lancer les services DANS CET ORDRE (onglet "Run and Debug", liste déroulante en haut) :
+    // 1 config -> 2 eureka -> 3 produit + 4 commande -> 5 gateway
+    // "cwd" est important : le Config Server lit ./src/main/resources/MyConfig (chemin relatif au dossier du service).
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "1 - config-service (8888)",
+            "request": "launch",
+            "mainClass": "com.ecommerce.configservice.ConfigServiceApplication",
+            "projectName": "config-service",
+            "cwd": "${workspaceFolder}/config-service"
+        },
+        {
+            "type": "java",
+            "name": "2 - discovery-service (8761)",
+            "request": "launch",
+            "mainClass": "com.ecommerce.discoveryservice.DiscoveryServiceApplication",
+            "projectName": "discovery-service",
+            "cwd": "${workspaceFolder}/discovery-service"
+        },
+        {
+            "type": "java",
+            "name": "3 - produit-service (8081)",
+            "request": "launch",
+            "mainClass": "com.ecommerce.produit.ProduitServiceApplication",
+            "projectName": "produit-service",
+            "cwd": "${workspaceFolder}/produit-service"
+        },
+        {
+            "type": "java",
+            "name": "4 - commande-service (8082)",
+            "request": "launch",
+            "mainClass": "com.ecommerce.commande.CommandeServiceApplication",
+            "projectName": "commande-service",
+            "cwd": "${workspaceFolder}/commande-service"
+        },
+        {
+            "type": "java",
+            "name": "5 - proxy-service (8083)",
+            "request": "launch",
+            "mainClass": "com.ecommerce.proxyservice.ProxyServiceApplication",
+            "projectName": "proxy-service",
+            "cwd": "${workspaceFolder}/proxy-service"
+        }
+    ]
+}

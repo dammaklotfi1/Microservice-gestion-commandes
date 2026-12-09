@@ -174,14 +174,14 @@ pre,.steps li,.qa div,tr,.box,#fig,.chain{break-inside:avoid}
       <div>
         <h3>Config Server <span>the rulebook</span></h3>
         <p><span class="k">Problem:</span> each service has its own settings file. Changing a database address means editing several projects.</p>
-        <p><span class="k">Solution:</span> all settings live in one folder, <code>config-service/src/main/resources/MyConfig</code>, which is a <span class="k">Git repository</span>. <code>application.properties</code> holds the shared settings; <code>produit-service.properties</code> and the others hold each service's own settings.</p>
+        <p><span class="k">Solution:</span> all settings live in one folder, <code>config-service/src/main/resources/MyConfig</code>, saved in the project's <span class="k">Git repository</span> on GitHub. <code>application.properties</code> holds the shared settings; <code>produit-service.properties</code> and the others hold each service's own settings.</p>
         <p>At startup a service says "I am produit-service", and the Config Server sends back its file plus the shared one. Each service keeps only 2 lines locally.</p>
-        <p><span class="k">Remember:</span> after editing MyConfig, you must <code>git commit</code>, because the Config Server reads from Git.</p>
+        <p><span class="k">Native mode:</span> the Config Server reads the folder directly, so an edit is served right away. In the TP, MyConfig was its own separate Git repository, but GitHub doesn't upload a repository nested inside another one, so the folder arrived empty after a clone. Reading the folder directly fixes that.</p>
       </div>
       <pre><code># config-service: application.properties
 server.port=8888
-spring.cloud.config.server.git.uri=file:./src/main/resources/MyConfig
-spring.cloud.config.server.git.default-label=master
+spring.profiles.active=native
+spring.cloud.config.server.native.search-locations=file:./src/main/resources/MyConfig/
 
 # the main class
 @SpringBootApplication
@@ -377,7 +377,7 @@ public class DataInitializer implements CommandLineRunner {
     <div>
       <h2>5. How we built it</h2>
       <ol class="steps">
-        <li><span class="n g">1</span><div><span class="k">Config Server</span>: created the project, added <code>@EnableConfigServer</code>, made the MyConfig folder a Git repository.</div></li>
+        <li><span class="n g">1</span><div><span class="k">Config Server</span>: created the project, added <code>@EnableConfigServer</code>, put every service's settings in the MyConfig folder.</div></li>
         <li><span class="n g">2</span><div><span class="k">Eureka</span>: added <code>@EnableEurekaServer</code> and put its settings (port 8761, don't register itself) in MyConfig.</div></li>
         <li><span class="n g">3</span><div><span class="k">produit-service</span>: model, repository, service, controller, exceptions, demo data, connected to MongoDB.</div></li>
         <li><span class="n g">4</span><div><span class="k">commande-service</span>: the same structure, connected to MySQL.</div></li>
@@ -409,13 +409,14 @@ config/       Swagger info + demo data (DataInitializer)</code></pre>
       <div><b>Why microservices instead of one big app?</b><span>Each part can be developed, deployed and scaled on its own. If one crashes, the others keep working.</span></div>
       <div><b>What does Eureka do?</b><span>It's a registry. Services register their name and address there, and find each other by name, so no address is written in the code.</span></div>
       <div><b>Why a Gateway?</b><span>One single entry point for clients. Routing, load balancing (and security, in a real app) are handled in one place.</span></div>
-      <div><b>Why a Config Server?</b><span>All settings in one place, versioned with Git, and changeable without rebuilding the services.</span></div>
+      <div><b>Why a Config Server?</b><span>All settings in one place, versioned with the project in Git, and changeable without rebuilding the services.</span></div>
       <div><b>What does <code>lb://</code> mean?</b><span>Load balancing: the Gateway asks Eureka for the service's instances and spreads requests between them.</span></div>
       <div><b>Feign vs RestTemplate?</b><span>Feign is declarative: you only write an interface. Less code, and it finds services through Eureka by itself.</span></div>
       <div><b>Why two different databases?</b><span>Each service owns its data (database per service). MongoDB suits a flexible product catalog; MySQL suits structured orders.</span></div>
       <div><b>Why must Config Server start first?</b><span>The other services read their port and database settings from it when they start. Without it they refuse to start.</span></div>
       <div><b>What if saving the order fails after the stock was lowered?</b><span>There is no shared transaction across two services. The answer is the <span class="k">Saga pattern</span>: undo the first step (compensation) by putting the stock back.</span></div>
       <div><b>How do errors cross from one service to another?</b><span>produit-service answers 404/409 with JSON. Feign's <code>ErrorDecoder</code> in commande-service reads it and throws our own exception, which the <code>@RestControllerAdvice</code> turns into a clean answer.</span></div>
+      <div><b>Why native mode and not a Git URI like in the TP?</b><span>MyConfig is saved inside the project's own Git repository. A separate Git repository nested inside it would arrive empty after a clone, so the Config Server reads the folder directly. The settings are still centralized and versioned.</span></div>
       <div><b>Why is a 503 normal right after starting?</b><span>Eureka and the gateway's cache refresh every ~30 seconds, so a new service isn't visible immediately.</span></div>
     </div>
   </div>

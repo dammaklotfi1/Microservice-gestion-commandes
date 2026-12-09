@@ -24,7 +24,7 @@ Domaine : boutique en ligne de matériel informatique — un **catalogue de prod
               ▼                                                    ▼
 ┌───────────────────────────┐                          ┌───────────────────────────┐
 │ discovery-service   8761  │                          │ config-service      8888  │
-│ Eureka Server             │                          │ Config Server (dépôt Git  │
+│ Eureka Server             │                          │ Config Server (dossier    │
 │                           │                          │ MyConfig)                 │
 └───────────────────────────┘                          └───────────────────────────┘
        Tous les services lisent leur configuration dans config-service au démarrage.
@@ -175,22 +175,19 @@ Si produit-service est arrêté, la réponse est 503 au lieu d'une erreur 500.
 
 ## 7. Config Server
 
-* Le dépôt de configuration est `config-service/src/main/resources/MyConfig` (un **dépôt Git**, branche `master`) :
+* Toute la configuration est dans le dossier `config-service/src/main/resources/MyConfig` :
   * `application.properties` : propriétés communes (Eureka, `global`, Actuator)
   * `<nom-du-service>.properties` : propriétés propres à chaque service (port, base de données, routes de la Gateway…)
+* Le Config Server lit ce dossier en mode **`native`** (`spring.profiles.active=native`). Le dossier est versionné
+  avec le reste du projet dans le dépôt Git / GitHub : après un `git clone`, la configuration est complète.
+  (Dans le TP, MyConfig était un dépôt Git séparé : GitHub n'envoie pas le contenu d'un dépôt imbriqué dans un autre,
+  le dossier arrivait donc vide après un clone.)
 * Chaque service ne garde localement que `spring.application.name` et `spring.config.import=configserver:http://localhost:8888`.
   L'import n'est **pas** `optional:` : si le Config Server est arrêté, le service refuse de démarrer au lieu de démarrer
   avec une configuration incomplète (mauvais port, pas de base de données).
-* **Après une modification dans MyConfig il faut faire un commit**, sinon le Config Server ne la voit pas :
-  ```powershell
-  cd config-service/src/main/resources/MyConfig; git add .; git commit -m "maj config"
-  ```
-* Démo de rechargement à chaud : modifier `me=` dans `produit-service.properties`, faire un commit, puis
+* Une modification d'un fichier de MyConfig est servie **immédiatement** par le Config Server (pas de commit nécessaire).
+* Démo de rechargement à chaud : modifier `me=` dans `produit-service.properties`, enregistrer, puis
   `POST http://localhost:8081/actuator/refresh` → `GET /produits/infos` affiche la nouvelle valeur sans redémarrer (`@RefreshScope`).
-
-> Si vous mettez tout le projet sur GitHub, le dossier `MyConfig` (qui est lui-même un dépôt Git) ne sera pas envoyé avec le reste.
-> Partagez plutôt le projet en .zip (le dossier caché `.git` de MyConfig est alors inclus), ou supprimez `MyConfig/.git`
-> avant de pousser, puis refaites `git init -b master`, `git add .` et `git commit` dans MyConfig après le clonage.
 
 ## 8. API Gateway
 
